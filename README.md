@@ -1,50 +1,107 @@
-# Welcome to your Expo app 👋
+# Fluid Thermo-Property Calculator
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A cross-platform mobile app (Android, iOS, Web) built with **React Native + Expo** that predicts the **viscosity** and **thermal conductivity** of common fluids based on temperature input.
 
-## Get started
+---
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+### Calculator Screen
 
-2. Start the app
+- **Material selection** — choose from Water, Ethanol, or Glycerol via tap buttons.
+- **Temperature input** — enter any temperature in °C; supports keyboard submit (`Enter`/`Done`).
+- **Instant results** — displays:
+  - Viscosity in **Pa·s** (calculated via the Andrade equation with linear interpolation fallback)
+  - Thermal conductivity in **W/m·K** (linear + quadratic polynomial fit)
+- **Navigate to graph** — a "View Graph" button routes directly to the graph screen.
 
-   ```bash
-   npx expo start
-   ```
+### Graph Screen
 
-In the output, you'll find options to open the app in a
+- **Viscosity vs Temperature** chart for Water (10 °C – 55 °C), rendered with `react-native-chart-kit`.
+- **Thermal Conductivity vs Temperature** chart for Water over the same range.
+- Smooth line charts with labeled axes and styled gradients.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Physics Engine (`src/utils/physicsCalculator.ts`)
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- **Andrade equation** for viscosity: $\mu = A \times 10^{B / (T - C)}$ (with per-material constants A, B, C).
+- **Linear interpolation** within the tabulated dataset as a fallback for in-range temperatures.
+- **Polynomial fit** for thermal conductivity extrapolation.
+- Easily extensible — add new materials by appending to the `materials` record.
 
-## Get a fresh project
+---
 
-When you're ready, run:
+## Supported Materials
+
+| Material | Viscosity Model         | Temp Range |
+| -------- | ----------------------- | ---------- |
+| Water    | Andrade + interpolation | 10 – 45 °C |
+| Ethanol  | Andrade + interpolation | 10 – 45 °C |
+| Glycerol | Andrade + interpolation | 10 – 45 °C |
+
+---
+
+## Tech Stack
+
+| Layer     | Technology                                |
+| --------- | ----------------------------------------- |
+| Framework | React Native 0.81 + Expo 54               |
+| Routing   | Expo Router (file-based)                  |
+| Charts    | react-native-chart-kit + react-native-svg |
+| Language  | TypeScript                                |
+| Styling   | React Native StyleSheet                   |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js ≥ 18
+- Expo CLI (`npm install -g expo-cli`) or use `npx`
+- [Expo Go](https://expo.dev/go) on your phone, or an Android/iOS emulator
+
+### Installation
 
 ```bash
-npm run reset-project
+# 1. Clone the repo
+git clone https://github.com/<your-username>/fluid-thermo-calc.git
+cd fluid-thermo-calc
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the development server
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scan the QR code with Expo Go, or press `a` (Android) / `i` (iOS) / `w` (Web).
 
-## Learn more
+---
 
-To learn more about developing your project with Expo, look at the following resources:
+## Project Structure
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```
+app/                  # Expo Router screens (file-based routing)
+  index.tsx           # Home / Calculator screen
+  graph.tsx           # Graph screen
+src/
+  screens/
+    HomeScreen.tsx    # Calculator UI
+    GraphScreen.tsx   # Charts UI
+  utils/
+    physicsCalculator.ts  # Andrade equation, interpolation, material data
+constants/
+  theme.ts            # App-wide colors/theme
+```
 
-## Join the community
+---
 
-Join our community of developers creating universal apps.
+## Scripts
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Command           | Description                |
+| ----------------- | -------------------------- |
+| `npm start`       | Start Expo dev server      |
+| `npm run android` | Launch on Android emulator |
+| `npm run ios`     | Launch on iOS simulator    |
+| `npm run web`     | Launch in browser          |
+| `npm run lint`    | Run ESLint                 |
